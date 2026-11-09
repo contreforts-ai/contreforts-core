@@ -146,7 +146,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn vocabulary_defines_exactly_the_six_terms() {
+    fn vocabulary_defines_exactly_the_seven_terms() {
         for term in [
             "secret",
             "category",
@@ -154,6 +154,7 @@ mod tests {
             "configField",
             "entityKind",
             "writeIntent",
+            "sendsTo",
         ] {
             assert!(
                 VOCABULARY_TTL.contains(&format!("contreforts:{term} a rdf:Property")),
