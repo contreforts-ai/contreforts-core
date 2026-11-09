@@ -154,6 +154,9 @@ fn run_pipeline<T>(
         // shape does not reject updates, it accepts them all unchecked. See
         // `lint::write_intent`.
         violations.extend(lint::write_intent::check(shapes, &declaration_graph));
+        // contreforts/contreforts-config#28: a binding to a field the node shape does not
+        // declare is one the write path can never enforce.
+        violations.extend(lint::sends_to::check(shapes, &declaration_graph));
     }
     violations.extend(lint::core_ns::check(&declaration_graph));
     violations.extend(lint::entity_kind::check(&declaration_graph));

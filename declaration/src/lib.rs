@@ -94,14 +94,14 @@ pub use connector_validation::{
 };
 pub use error::{Rule, Violation, Violations};
 pub use form_schema::{
-    Control, DigestError, FieldDescriptor, FormSchema, GroupSection, KNOWN_UI_SHAPES, SelectOption,
-    VariantRule, form_schemas,
+    Control, DigestError, FieldDescriptor, FormSchema, GroupSection, KNOWN_UI_SHAPES,
+    SecretBinding, SelectOption, VariantRule, form_schemas,
 };
 pub use model::{Declaration, DeclarationVariant, GroupDescriptor, PropertyShape};
 pub use validate::{declarations, validate};
 pub use write_intent::{IntentScope, WriteIntent};
 
-/// The declaration vocabulary (Part 1): six terms in
+/// The declaration vocabulary (Part 1): seven terms in
 /// `https://contreforts.ds-labs.org/ontologies/declaration#` --
 /// `contreforts:secret`, `contreforts:category`, `contreforts:uiShape`,
 /// `contreforts:configField` (the fourth, added by
@@ -113,7 +113,10 @@ pub use write_intent::{IntentScope, WriteIntent};
 /// contreforts/contreforts-workspace#19's amended D8: scopes a node shape to
 /// the create or the update verb, so "this secret is required at create" is
 /// something the declaration states rather than something contreforts'
-/// write path hard-codes for other people's fields -- see [`WriteIntent`]).
+/// write path hard-codes for other people's fields -- see [`WriteIntent`]),
+/// and `contreforts:sendsTo` (the seventh, contreforts/contreforts-config#28:
+/// binds a secret to the fields that say where it is sent, so a write that
+/// changes one must re-send it -- see [`FieldDescriptor::sends_to`]).
 /// Embedded so a caller can inspect or re-serve it without a filesystem
 /// dependency on this crate's source layout.
 pub const VOCABULARY_TTL: &str = include_str!("vocabulary.ttl");
@@ -146,7 +149,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn vocabulary_defines_exactly_the_six_terms() {
+    fn vocabulary_defines_exactly_the_seven_terms() {
         for term in [
             "secret",
             "category",
@@ -154,6 +157,7 @@ mod tests {
             "configField",
             "entityKind",
             "writeIntent",
+            "sendsTo",
         ] {
             assert!(
                 VOCABULARY_TTL.contains(&format!("contreforts:{term} a rdf:Property")),

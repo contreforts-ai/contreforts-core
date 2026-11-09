@@ -183,3 +183,24 @@ nothing would say which class a synced document's rdf:type should
 resolve to.""" ;
     rdfs:domain rdfs:Class ;
     rdfs:range xsd:string .
+
+contreforts:sendsTo a rdf:Property ;
+    rdfs:label "sends to" ;
+    rdfs:comment """Binds a secret to a field that says where it is sent
+(contreforts/contreforts-config#28). The object is the sh:path IRI of a
+property on the same node shape, e.g. `contreforts:sendsTo
+forgejo:instanceUrl` on forgejo's `token`. A destination is any field whose
+change moves or weakens where the secret goes: a URL or a host, but also a
+port, a TLS mode or a provider.
+
+A write that changes a bound field of a stored connector must re-send every
+stored, non-empty secret bound to it, or clear it; otherwise the stored
+secret would follow the new destination. contreforts-config enforces this
+in its write path from the digested `FieldDescriptor::sends_to`.
+
+Repeatable. Allowed only on a property shape carrying contreforts:secret
+true (meta-shape META-7). That its object names a field of the same node
+shape is a rule about the other property shapes, which no SHACL constraint
+can see, so it is enforced as a Rust lint (lint::sends_to).""" ;
+    rdfs:domain sh:PropertyShape ;
+    rdfs:range rdf:Property .

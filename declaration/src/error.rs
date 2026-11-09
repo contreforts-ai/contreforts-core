@@ -41,6 +41,9 @@ pub enum Rule {
     /// other too -- see `lint::write_intent`'s own doc comment for why the
     /// coverage half cannot be a meta-shape.
     D8WriteIntent,
+    /// The `contreforts:sendsTo` lint (contreforts/contreforts-config#28): every object names
+    /// the `sh:path` of a property on the same node shape -- see `lint::sends_to`.
+    SendsTo,
 }
 
 impl fmt::Display for Rule {
@@ -54,6 +57,7 @@ impl fmt::Display for Rule {
             Rule::D15ConfigField => "D15 (contreforts:configField)",
             Rule::EntityKind => "entityKind (contreforts:entityKind)",
             Rule::D8WriteIntent => "D8 (contreforts:writeIntent)",
+            Rule::SendsTo => "sendsTo (contreforts:sendsTo)",
         };
         write!(f, "{s}")
     }
@@ -112,6 +116,10 @@ impl Violation {
 
     pub fn d8_write_intent(subject: Option<String>, message: impl Into<String>) -> Self {
         Self::new(Rule::D8WriteIntent, subject, message)
+    }
+
+    pub fn sends_to(subject: Option<String>, message: impl Into<String>) -> Self {
+        Self::new(Rule::SendsTo, subject, message)
     }
 
     pub fn rule(&self) -> Rule {

@@ -31,10 +31,14 @@
 //!     same way [`structural`] is, and load-bearing for the same reason: an
 //!     intent with no applicable shape does not reject writes, it conforms
 //!     vacuously and accepts every one of them unchecked.
+//!   - [`sends_to`] -- contreforts/contreforts-config#28: a `contreforts:sendsTo` object is the
+//!     `sh:path` of a property on the same node shape. About the *other* property shapes, like
+//!     [`config_field`].
 
 pub(crate) mod config_field;
 pub(crate) mod core_ns;
 pub(crate) mod entity_kind;
+pub(crate) mod sends_to;
 pub(crate) mod structural;
 pub(crate) mod write_intent;
 pub(crate) mod xone;
