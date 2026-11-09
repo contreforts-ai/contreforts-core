@@ -171,6 +171,11 @@ pub struct PropertyShape {
     /// dropped construct here rather than silently rendering an
     /// incomplete form.
     pub unhandled: Vec<String>,
+    /// `contreforts:sendsTo`'s values (contreforts/contreforts-config#28): the `sh:path` IRIs of
+    /// the fields that say where this secret is sent, sorted. Empty when the property declares
+    /// none. `lint::sends_to` has already checked that each names a property of the same node
+    /// shape, and META-7 that this property is a secret.
+    pub sends_to: Vec<String>,
 }
 
 /// Maps a parsed `sh:nodeKind` value back to the SHACL vocabulary IRI it
@@ -674,6 +679,16 @@ fn build_property_shape(
     let secret = get_boolean_value(graph, shape.node, SECRET_PREDICATE).unwrap_or(false);
     let ui_shape = get_string_value(graph, shape.node, UI_SHAPE_PREDICATE);
     let config_field = get_string_value(graph, shape.node, CONFIG_FIELD_PREDICATE);
+    // Not `get_string_value`: it renders a named node with its angle brackets.
+    let mut sends_to: Vec<String> = graph
+        .objects_for_subject_predicate(shape.node, crate::lint::sends_to::SENDS_TO_PREDICATE)
+        .filter_map(|object| match object {
+            TermRef::NamedNode(n) => Some(n.as_str().to_string()),
+            _ => None,
+        })
+        .collect();
+    sends_to.sort_unstable();
+    sends_to.dedup();
 
     let key = shape.node.to_string();
     let (group, order, default_value) = match presentation.get(&key) {
@@ -702,6 +717,7 @@ fn build_property_shape(
         min_length_invalid,
         node_kind,
         unhandled,
+        sends_to,
     })
 }
 
