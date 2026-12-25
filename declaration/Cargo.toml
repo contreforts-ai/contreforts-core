@@ -2,7 +2,7 @@
 name = "contreforts-declaration"
 version = "0.1.0"
 edition = "2024"
-license = "MIT"
+license = "Apache-2.0"
 authors = ["Deepthought Solutions"]
 # Nested provisionally inside contreforts-core -- see README.md and the
 # crate-level doc comment in src/lib.rs. contreforts/contreforts-core#14.
