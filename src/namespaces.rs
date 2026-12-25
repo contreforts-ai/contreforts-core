@@ -54,8 +54,10 @@ pub fn company_iri(slug: &str) -> String {
 /// unencoded, exactly as the former per-connector functions did.
 ///
 /// Two distinct, and *not* interchangeable, shapes exist:
-/// - Singleton connectors (`erpnext`, `pennylane` — at most one instance per company) pass
-///   `label: None` and get a **two**-segment path: `{DATA_NS}connector/{kind}/{company_slug}`.
+/// - Singleton connectors (`pennylane` — at most one instance per company) pass `label: None`
+///   and get a **two**-segment path: `{DATA_NS}connector/{kind}/{company_slug}`. (`erpnext` was
+///   one until it became label-scoped; `contreforts-config` moves an instance stored at its old
+///   two-segment IRI to the label `default` when it opens the store.)
 /// - Label-scoped connectors (every other kind) pass `label: Some(_)` and get a **three**-segment
 ///   path: `{DATA_NS}connector/{kind}/{company_slug}/{label}`.
 ///

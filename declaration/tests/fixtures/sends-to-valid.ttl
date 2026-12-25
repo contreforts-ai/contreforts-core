@@ -1,0 +1,43 @@
+# SYNTHETIC, not a real connector. contreforts:sendsTo (contreforts/contreforts-config#28): two
+# secrets bound to the same destination, one of them to a second destination too, and a
+# non-secret field bound to nothing. Grouped so the form-schema digest accepts it.
+@prefix rdfs:         <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:           <http://www.w3.org/ns/shacl#> .
+@prefix xsd:          <http://www.w3.org/2001/XMLSchema#> .
+@prefix contreforts:  <https://contreforts.ds-labs.org/ontologies/declaration#> .
+@prefix sendsto:      <https://contreforts.ds-labs.org/ontologies/sendsto#> .
+
+sendsto:ConnectionGroup a sh:PropertyGroup ; rdfs:label "Connection" ; sh:order 1 .
+
+sendsto:SendsToConnectorShape a sh:NodeShape ;
+    sh:targetClass sendsto:SendsToConnector ;
+    contreforts:category "test-only" ;
+    sh:property [
+        sh:path sendsto:label ; sh:name "Label" ;
+        sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:order 1 ; sh:group sendsto:ConnectionGroup ;
+    ] ;
+    sh:property [
+        sh:path sendsto:instanceUrl ; sh:name "URL" ;
+        sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:order 2 ; sh:group sendsto:ConnectionGroup ;
+    ] ;
+    sh:property [
+        sh:path sendsto:tls ; sh:name "TLS" ;
+        sh:in ( "none" "tls" ) ; sh:maxCount 1 ;
+        sh:order 3 ; sh:group sendsto:ConnectionGroup ;
+    ] ;
+    sh:property [
+        sh:path sendsto:apiKey ; sh:name "API key" ;
+        sh:datatype xsd:string ; sh:maxCount 1 ;
+        sh:order 4 ; sh:group sendsto:ConnectionGroup ;
+        contreforts:secret true ;
+        contreforts:sendsTo sendsto:instanceUrl, sendsto:tls ;
+    ] ;
+    sh:property [
+        sh:path sendsto:apiSecret ; sh:name "API secret" ;
+        sh:datatype xsd:string ; sh:maxCount 1 ;
+        sh:order 5 ; sh:group sendsto:ConnectionGroup ;
+        contreforts:secret true ;
+        contreforts:sendsTo sendsto:instanceUrl ;
+    ] .

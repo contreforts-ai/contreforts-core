@@ -268,3 +268,23 @@ meta:WriteIntentIsCreateOrUpdate a sh:NodeShape ;
         sh:minCount 1 ;
         sh:message "contreforts:writeIntent belongs on a connector's own sh:targetClass-bearing node shape -- the validator selects whole targeted shapes by write intent, so the term is read from nowhere else and would have no effect on a property shape or a nested sh:node shape." ;
     ] .
+
+########################################################################
+# META-7 -- contreforts:sendsTo sits only on a contreforts:secret true
+# property shape (contreforts/contreforts-config#28).
+#
+# A binding names the secret that must be re-sent when a destination
+# changes. On a plain field it binds nothing, and the write path would
+# silently enforce nothing for it. That the object is the sh:path of a
+# property on the same node shape is about the other property shapes, so
+# it is lint::sends_to's job, not a meta-shape's.
+########################################################################
+
+meta:SendsToOnlyOnSecret a sh:NodeShape ;
+    rdfs:comment "contreforts:sendsTo is allowed only on a property shape carrying contreforts:secret true." ;
+    sh:targetSubjectsOf contreforts:sendsTo ;
+    sh:property [
+        sh:path contreforts:secret ;
+        sh:hasValue true ;
+        sh:message "contreforts:sendsTo is allowed only on a property shape carrying contreforts:secret true: it names the destinations of a secret, so a write that changes one must re-send that secret." ;
+    ] .

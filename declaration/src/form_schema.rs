@@ -201,6 +201,35 @@ pub struct FieldDescriptor {
     /// The property's own `contreforts:uiShape`, already checked against
     /// [`KNOWN_UI_SHAPES`].
     pub ui_shape: Option<String>,
+    /// `contreforts:sendsTo` (contreforts/contreforts-config#28): the ids of the fields that say
+    /// where this secret is sent, sorted. Empty for an unbound field, and always for a
+    /// non-secret one (META-7). Changing one of them on a stored connector requires re-sending
+    /// this secret; [`FormSchema::secret_bindings`] is the form `contreforts-config` takes.
+    pub sends_to: Vec<String>,
+}
+
+/// One secret and the fields that say where it is sent: [`FieldDescriptor::sends_to`], keyed by
+/// the secret's field id. The binding `ConfigGraph::set_declared_connector` enforces
+/// (contreforts/contreforts-config#28), passed to it the way [`VariantRule`]s are.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SecretBinding {
+    pub secret: String,
+    pub sends_to: Vec<String>,
+}
+
+impl FormSchema {
+    /// Every field with a non-empty [`FieldDescriptor::sends_to`], in render order.
+    pub fn secret_bindings(&self) -> Vec<SecretBinding> {
+        self.groups
+            .iter()
+            .flat_map(|group| group.fields.iter())
+            .filter(|field| !field.sends_to.is_empty())
+            .map(|field| SecretBinding {
+                secret: field.id.clone(),
+                sends_to: field.sends_to.clone(),
+            })
+            .collect()
+    }
 }
 
 /// How a field is rendered. A **closed** enum, deliberately not
@@ -666,6 +695,19 @@ fn build_fields(
                 secret: property.secret,
                 config_field: property.config_field.clone(),
                 ui_shape: property.ui_shape.clone(),
+                // Path IRIs to field ids, by the same rule as `id`. Already sorted by IRI; sorted
+                // again because two namespaces could order differently once stripped.
+                sends_to: {
+                    let mut ids: Vec<String> = property
+                        .sends_to
+                        .iter()
+                        .map(String::as_str)
+                        .map(local_name)
+                        .collect();
+                    ids.sort_unstable();
+                    ids.dedup();
+                    ids
+                },
             },
         });
     }

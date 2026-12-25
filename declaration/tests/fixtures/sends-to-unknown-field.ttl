@@ -1,0 +1,31 @@
+# SYNTHETIC, not a real connector. Three contreforts:sendsTo objects that are not the sh:path of
+# a property on the same node shape: one names a field of ANOTHER connector in the same file,
+# one names a field nobody declares, one is a literal rather than an IRI. Each is a binding the
+# write path could never enforce, so each must be refused rather than ignored.
+@prefix sh:           <http://www.w3.org/ns/shacl#> .
+@prefix xsd:          <http://www.w3.org/2001/XMLSchema#> .
+@prefix contreforts:  <https://contreforts.ds-labs.org/ontologies/declaration#> .
+@prefix sendsto:      <https://contreforts.ds-labs.org/ontologies/sendsto#> .
+@prefix other:        <https://contreforts.ds-labs.org/ontologies/other#> .
+
+sendsto:UnknownFieldShape a sh:NodeShape ;
+    sh:targetClass sendsto:UnknownFieldConnector ;
+    contreforts:category "test-only" ;
+    sh:property [
+        sh:path sendsto:instanceUrl ; sh:name "URL" ;
+        sh:datatype xsd:string ; sh:maxCount 1 ;
+    ] ;
+    sh:property [
+        sh:path sendsto:token ; sh:name "Token" ;
+        sh:datatype xsd:string ; sh:maxCount 1 ;
+        contreforts:secret true ;
+        contreforts:sendsTo other:endpoint, sendsto:nowhere, "instanceUrl" ;
+    ] .
+
+other:OtherShape a sh:NodeShape ;
+    sh:targetClass other:OtherConnector ;
+    contreforts:category "test-only" ;
+    sh:property [
+        sh:path other:endpoint ; sh:name "Endpoint" ;
+        sh:datatype xsd:string ; sh:maxCount 1 ;
+    ] .
