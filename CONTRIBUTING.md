@@ -4,10 +4,9 @@ This crate is a **submodule** of [`dslabs/erp-sync`](https://labs.deepthought-so
 It was extracted from `crates/contreforts-core` with `git subtree split`, so its history is
 the real history of that directory.
 
-It is **not independently buildable**: the manifest inherits `version`, `edition`
-and its dependency versions from the parent workspace
-(`version.workspace = true`, `contreforts-core = { workspace = true }`). Build and test it
-from a checkout of the superproject, not from a standalone clone.
+It builds on its own: the manifest names its versions itself, so that another
+project can use the crate by its git address. `cargo test --all-features` works
+from a standalone clone as well as from the superproject.
 
 ---
 
@@ -147,6 +146,7 @@ Every issue carries exactly one `severity:` and one `kind:` label, from the same
   cargo fmt --all
   cargo clippy --workspace --all-targets -- -D warnings
   cargo test -p contreforts-core
+  cargo test -p contreforts-core --all-features
   ```
 
 ## 7. Data Access Policy
