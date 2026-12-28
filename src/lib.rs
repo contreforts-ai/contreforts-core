@@ -4,6 +4,8 @@ pub mod error;
 pub mod geometry;
 pub mod models;
 pub mod namespaces;
+#[cfg(feature = "operations")]
+pub mod operations;
 pub mod traits;
 
 pub use config::GraphConfig;
