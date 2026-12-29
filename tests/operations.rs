@@ -93,6 +93,8 @@ fn with_input(schema: Value) -> String {
 async fn an_operation_runs_on_the_target_of_the_asset() {
     let cx = CallContext {
         idempotency_key: "k1".into(),
+        caller: "engine".into(),
+        asset: "support".into(),
         target: "team/app".into(),
         settings: Default::default(),
         deadline: Instant::now() + Duration::from_secs(30),
@@ -318,6 +320,8 @@ fn the_settings_of_an_asset_are_read_as_the_type_of_the_connector() {
     let read = |settings: serde_json::Value| {
         let cx = CallContext {
             idempotency_key: "k".into(),
+            caller: "engine".into(),
+            asset: "support".into(),
             target: "t".into(),
             settings: serde_json::from_value(settings).unwrap(),
             deadline: Instant::now(),
