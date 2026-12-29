@@ -51,6 +51,10 @@ pub trait Operation: Send + Sync + 'static {
 pub struct CallContext {
     /// The same at every try of one call. Given to the tool when it recognises such keys.
     pub idempotency_key: String,
+    /// Who calls, once checked: to say it in the tool, or to send an answer back later.
+    pub caller: String,
+    /// The id of the asset that the call is for.
+    pub asset: String,
     /// The target of the asset, used when the input names none.
     pub target: String,
     /// What the deployment says of the asset to the connector, such as the language of a room. The
