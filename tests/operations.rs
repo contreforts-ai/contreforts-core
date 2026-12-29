@@ -94,6 +94,7 @@ async fn an_operation_runs_on_the_target_of_the_asset() {
     let cx = CallContext {
         idempotency_key: "k1".into(),
         target: "team/app".into(),
+        settings: Default::default(),
         deadline: Instant::now() + Duration::from_secs(30),
     };
     let input = |v| serde_json::from_value::<CreateIssue>(v).unwrap();
@@ -305,4 +306,32 @@ fn the_digest_of_a_generated_document() {
         document(META).contract,
         "sha256:e02f64b09f4f9dc1efd48464af4a2c31133ebd919940345ba1bad129a27c7ce3"
     );
+}
+
+#[test]
+fn the_settings_of_an_asset_are_read_as_the_type_of_the_connector() {
+    #[derive(Debug, Default, PartialEq, Deserialize)]
+    #[serde(default, deny_unknown_fields)]
+    struct Settings {
+        language: Option<String>,
+    }
+    let read = |settings: serde_json::Value| {
+        let cx = CallContext {
+            idempotency_key: "k".into(),
+            target: "t".into(),
+            settings: serde_json::from_value(settings).unwrap(),
+            deadline: Instant::now(),
+        };
+        cx.read_settings::<Settings>()
+    };
+    assert_eq!(read(json!({})).unwrap(), Settings::default());
+    let language = Some("fr".to_owned());
+    assert_eq!(
+        read(json!({ "language": "fr" })).unwrap(),
+        Settings { language }
+    );
+    for wrong in [json!({ "langage": "fr" }), json!({ "language": 1 })] {
+        let error = read(wrong).unwrap_err();
+        assert!(matches!(error, OperationError::Unavailable(_)), "{error}");
+    }
 }
