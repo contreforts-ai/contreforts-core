@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 use schemars::JsonSchema;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
 
 pub use document::{ErrorDocument, OperationDocument};
 
@@ -52,8 +53,20 @@ pub struct CallContext {
     pub idempotency_key: String,
     /// The target of the asset, used when the input names none.
     pub target: String,
+    /// What the deployment says of the asset to the connector, such as the language of a room. The
+    /// data plane passes it on unread. Never a secret: the connector gets those when it is built.
+    pub settings: Map<String, Value>,
     /// When the caller stops waiting.
     pub deadline: Instant,
+}
+
+impl CallContext {
+    /// The settings of the asset, as the type of the connector. To call before the tool: when they
+    /// are wrong, nothing was done. The connector's type should refuse unknown fields.
+    pub fn read_settings<T: DeserializeOwned>(&self) -> Result<T, OperationError> {
+        serde_json::from_value(Value::Object(self.settings.clone()))
+            .map_err(|e| OperationError::Unavailable(format!("the settings of the asset: {e}")))
+    }
 }
 
 /// How an operation failed. The difference is what became of the tool: after `Unknown`, nobody
