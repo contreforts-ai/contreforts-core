@@ -17,7 +17,11 @@ pub fn of(document: &OperationDocument) -> serde_json::Result<String> {
         "outputSchema": schema(&document.output_schema),
     });
     let canonical = serde_json_canonicalizer::to_vec(&covered)?;
-    Ok(format!("sha256:{:x}", Sha256::digest(canonical)))
+    let hash: String = Sha256::digest(canonical)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    Ok(format!("sha256:{hash}"))
 }
 
 /// A schema without what is only there for people.
